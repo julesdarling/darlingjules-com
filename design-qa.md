@@ -242,3 +242,12 @@ Result: passed
 - The Motion Design butterfly now has gentle 1.8s wing-only flutter. Browser observations show changing wing transforms and an unchanged body transform. Its SVG contains a reduced-motion static state, and the animation stays within the original 32px viewBox.
 - Replaced the AI-Native Design Systems brain with a smiling hand-drawn robot. Both changed SVGs pass XML checks. All nine capability icons load and remain centered against their labels, including wrapped labels, at 1440 × 1000 and 390 × 844.
 - The seven required routes remain scrollable without horizontal overflow at both viewport sizes. Astro check, build (69 pages), site verification (68 routes), whitespace checks, and independent review passed. Screenshots and measurements are under `artifacts/flower-trios/`; the existing hint and bundle-size advisory remain unchanged.
+
+# Flower centering between painted letter edges
+
+Result: passed
+
+- Flower trios now use the midpoint between the actual painted glyph bounds of adjacent phrases, rather than the nominal texture-slot boundary. Canvas TextMetrics account for each fitted font size and glyph side bearings, including the repeating texture seam. This corrects both Design Director → San Francisco and San Francisco → Design Director.
+- Existing text sizes, flower sizes, boiling frames, control behavior, and cylinder rotation are preserved. Each group remains fixed to the curved surface. Independent review confirmed the UV direction, four texture repeats, and wraparound math.
+- Paused browser screenshots verified both phrase orders near the front of the cylinder. Measured visible gaps are 30px/33px and 32px/34px; small remaining differences reflect perspective, rasterization, and the hand-drawn outline. Test changes to rotation and speed were restored through the controls.
+- Desktop 1440 × 1000 and mobile 390 × 844 checks show no horizontal overflow. All seven required routes remain scrollable. Astro check, build, site verification, whitespace checks, and independent review passed; existing advisories remain unchanged. Proof and screenshots are under `artifacts/flower-centering/`.

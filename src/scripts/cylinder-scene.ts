@@ -226,6 +226,7 @@ const createTitleTexture = (labels: readonly string[]) => {
   context.textBaseline = 'middle';
 
   const slotWidth = canvas.width / labels.length;
+  const inkBounds: { left: number; right: number }[] = [];
   let paintHeight = 0;
   let paintCenterY = 0;
   labels.forEach((label, index) => {
@@ -236,9 +237,14 @@ const createTitleTexture = (labels: readonly string[]) => {
     context.save();
     context.font = `400 ${fittedFontSize}px ${titleFontFamily}`;
     const metrics = context.measureText(label);
+    const centerX = slotWidth * (index + 0.5);
+    inkBounds.push({
+      left: centerX - metrics.actualBoundingBoxLeft * titleHorizontalScale,
+      right: centerX + metrics.actualBoundingBoxRight * titleHorizontalScale,
+    });
     paintHeight = Math.max(paintHeight, metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent);
     paintCenterY += canvas.height * 0.54 + (metrics.actualBoundingBoxDescent - metrics.actualBoundingBoxAscent) / 2;
-    context.translate(slotWidth * (index + 0.5), canvas.height * 0.54);
+    context.translate(centerX, canvas.height * 0.54);
     context.scale(titleHorizontalScale, 1);
     context.fillText(label, 0, 0);
     context.restore();
@@ -256,6 +262,16 @@ const createTitleTexture = (labels: readonly string[]) => {
     texture,
     flowerSize: paintHeight / canvas.height * titleCylinderHeight * 0.88,
     flowerY: (0.5 - paintCenterY / labels.length / canvas.height) * titleCylinderHeight,
+    // The shorter label and each glyph's side bearings leave unequal margins.
+    // Center separators between the painted edges, including the repeating seam.
+    flowerGaps: inkBounds.map((bounds, index) => {
+      const previous = inkBounds[(index + inkBounds.length - 1) % inkBounds.length];
+      const previousRight = previous.right - (index === 0 ? canvas.width : 0);
+      return {
+        center: (previousRight + bounds.left) / 2 / canvas.width,
+        width: (bounds.left - previousRight) / canvas.width,
+      };
+    }),
   };
 };
 
@@ -612,7 +628,7 @@ export const initCylinderScene = (root: HTMLElement) => {
       setCylinderState(root, 'fallback');
       return;
     }
-    const { texture: titleTexture, flowerSize, flowerY } = titleArtwork;
+    const { texture: titleTexture, flowerSize, flowerY, flowerGaps } = titleArtwork;
     textures.push(titleTexture);
 
     const scene = new THREE.Scene();
@@ -662,13 +678,17 @@ export const initCylinderScene = (root: HTMLElement) => {
     const titleGap = Math.PI * 2 * titleRadius / titleLabelCount * (1 - titleTextWidthRatio);
     const trioFlowerSize = Math.min(flowerSize, titleGap * 0.9 / flowerTrioRatio);
     const ringFlowerGroups = Array.from({ length: titleLabelCount }, (_, index) => {
-      const angle = index * Math.PI * 2 / titleLabelCount;
+      const gap = flowerGaps[index % flowerGaps.length];
+      const repeat = Math.floor(index / flowerGaps.length);
+      const angle = (repeat + gap.center) * Math.PI * 2 / titleTextureRepeatX;
+      const availableGap = gap.width * Math.PI * 2 * titleRadius / titleTextureRepeatX;
+      const groupFlowerSize = Math.min(trioFlowerSize, availableGap * 0.9 / flowerTrioRatio);
       const center = new THREE.Vector3(flowerRadius * Math.sin(angle), flowerY, flowerRadius * Math.cos(angle));
       const group = new THREE.Group();
       group.position.copy(center);
-      let offset = -trioFlowerSize * flowerTrioRatio / 2;
+      let offset = -groupFlowerSize * flowerTrioRatio / 2;
       flowerSizeVariants.forEach((variant, flowerIndex) => {
-        const size = trioFlowerSize * variant;
+        const size = groupFlowerSize * variant;
         const arc = size / flowerRadius;
         const flowerAngle = angle + (offset + size / 2) / flowerRadius;
         const geometry = new THREE.CylinderGeometry(flowerRadius, flowerRadius, size, 12, 1, true, flowerAngle - arc / 2, arc);
@@ -677,7 +697,7 @@ export const initCylinderScene = (root: HTMLElement) => {
         flower.renderOrder = 2;
         group.add(flower);
         geometries.push(geometry);
-        offset += size + trioFlowerSize * flowerGapRatio;
+        offset += size + groupFlowerSize * flowerGapRatio;
       });
       titleCylinder.add(group);
       return group;
