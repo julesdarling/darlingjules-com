@@ -43,10 +43,10 @@ type WhaleAccentCutout = readonly [number, number, number, number];
 // Source-space rectangles, keyed by zero-based pose. These contain no whale
 // outline or facial pixels, including antialias edges (RGB below 224).
 export const WHALE_ACCENT_CUTOUTS: Readonly<Partial<Record<number, readonly WhaleAccentCutout[]>>> = {
-  11: [[705, 319, 16, 15]],
+  11: [[705, 319, 16, 15], [695, 331, 19, 14]],
   12: [[1004, 289, 43, 37]],
   15: [[1585, 290, 20, 19], [1576, 304, 19, 16]],
   21: [[1278, 545, 22, 21]],
-  29: [[1151, 719, 17, 17]],
+  29: [[1151, 719, 17, 17], [1140, 732, 19, 15]],
   30: [[1376, 716, 18, 20], [1363, 730, 19, 16]],
 };

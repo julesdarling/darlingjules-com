@@ -122,6 +122,10 @@ const defaultLogoControls = {
   pitch: -17 * Math.PI / 180,
 };
 
+// Match horizontal and vertical UV distances for marks that need natural proportions.
+const logoTextureAspectCorrection = Math.PI * 2 * logoRadius * logoTextureHeight
+  / (logoTextureWidth * logoCylinderHeight * defaultLogoControls.heightCompression);
+
 const defaultCameraControls = {
   fov: 42,
   z: 25,
@@ -151,7 +155,7 @@ const logos: LogoSpec[] = [
   { src: '/assets/logos/agency-home/apple.svg', width: 104, height: 104, y: 0.51 },
   { src: '/assets/logos/agency-home/google.svg', width: 360, height: 122, y: 0.51 },
   { src: '/assets/logos/agency-home/notebooklm.svg', width: 112, height: 112, y: 0.51 },
-  { src: '/assets/logos/agency-home/ibm.svg', width: 184, height: 108, y: 0.52 },
+  { src: '/assets/logos/agency-home/ibm.svg', width: 184, height: 184 * logoTextureAspectCorrection, y: 0.52 },
   { src: '/assets/logos/agency-home/beats-by-dre.svg', width: 104, height: 104, y: 0.51 },
   { src: '/assets/logos/agency-home/chase-bank.svg', width: 100, height: 100, y: 0.51 },
   { src: '/assets/logos/agency-home/citi-bank.svg', width: 158, height: 82, y: 0.51 },

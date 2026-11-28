@@ -4420,10 +4420,6 @@ body.writingbody .postcontent > .posttext:first-child > h1 {
   transform: scaleX(1.1745);
 }
 
-.cylinder-home .agency-pattern-marquee-group img[src*="ibm"] {
-  transform: scaleY(1.125);
-}
-
 .agency-pattern-marquee-group img[src*="google"] {
   width: min(100%, 5.35rem);
   max-height: 1.6rem;

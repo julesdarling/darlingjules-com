@@ -278,3 +278,13 @@ Result: passed
 
 - Replaced the fish icon's CSS scale(1.25) with native 35px SVG sizing. Negative margins preserve its existing 28px layout slot and visual alignment. Browser checks confirm a 35 × 35px image with no transform or filter on desktop and mobile; the original vector artwork is unchanged.
 - Astro check, build (69 pages), site verification (68 routes), whitespace checks, and independent reviews passed. Existing advisories remain unchanged. Screenshots and proof are under `artifacts/ibm-portrait-whale/`.
+
+# Final whale rays and natural IBM proportions
+
+Result: passed
+
+- Removed two missed rays in zero-based whale poses 11 and 29. The previous bounding-box audit had mistakenly classified these outside strokes as facial features. A full silhouette flood-fill audit now distinguishes enclosed facial marks from outside accents across all 32 poses.
+- Two additional source-space cutouts remove 201 missed ray pixels. All 32 outlines and 96 internal eye/mouth components remain intact at the antialias-aware RGB<224 threshold, while all 29 outside accent components are removed. Crops, registration, source PNG, timing, and atomic rendering are unchanged. Both corrected poses were captured in desktop and mobile browser checks.
+- IBM now compensates for the cylinder's unequal horizontal and vertical UV distances, including the logo group's 1.32 height scale. At width 184, the derived texture height is 162.1922133, giving identical physical scale along both axes. Independent math review confirmed the previous 184 × 108 dimensions still stretched the mark horizontally by about 50%.
+- Removed the fallback's additional vertical transform so the native SVG retains its intrinsic proportions. Paused front-facing browser review confirms the corrected cylinder mark. Test rotation and speed adjustments were restored through the existing controls.
+- Opened a visible, retained local preview for the user. Astro check, build, site verification, whitespace checks, independent review, and all seven required routes at 1440 × 1000 and 390 × 844 passed. Proof and screenshots are under `artifacts/last-whale-spark/`; existing advisories remain unchanged.
