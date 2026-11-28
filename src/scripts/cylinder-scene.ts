@@ -84,7 +84,8 @@ const titleRotationSpeed = 0.075;
 const titleBasePitch = -0.11;
 const titleLabelCount = 2 * titleTextureRepeatX;
 const flowerFrameDuration = 0.14;
-const flowerSizeVariants = [0.85, 1.12, 0.95] as const;
+const flowerSizeVariants = [0.68, 1, 0.68] as const;
+const flowerGapRatio = 0.12;
 
 const logoInk = '#11100f';
 const logoTextureWidth = 8192;
@@ -656,21 +657,32 @@ export const initCylinderScene = (root: HTMLElement) => {
       fog: true,
       depthWrite: false,
     }));
-    const ringFlowers = Array.from({ length: titleLabelCount }, (_, index) => {
+    const flowerRadius = titleRadius + 0.002;
+    const flowerTrioRatio = flowerSizeVariants.reduce((sum, size) => sum + size, 0) + flowerGapRatio * 2;
+    const titleGap = Math.PI * 2 * titleRadius / titleLabelCount * (1 - titleTextWidthRatio);
+    const trioFlowerSize = Math.min(flowerSize, titleGap * 0.9 / flowerTrioRatio);
+    const ringFlowerGroups = Array.from({ length: titleLabelCount }, (_, index) => {
       const angle = index * Math.PI * 2 / titleLabelCount;
-      const radius = titleRadius + 0.002;
-      const size = flowerSize * flowerSizeVariants[index % flowerSizeVariants.length];
-      const arc = size / radius;
-      const center = new THREE.Vector3(radius * Math.sin(angle), flowerY, radius * Math.cos(angle));
-      const geometry = new THREE.CylinderGeometry(radius, radius, size, 12, 1, true, angle - arc / 2, arc);
-      geometry.translate(-center.x, 0, -center.z);
-      const flower = new THREE.Mesh(geometry, flowerMaterials[index % flowerMaterials.length]);
-      flower.position.copy(center);
-      flower.renderOrder = 2;
-      titleCylinder.add(flower);
-      geometries.push(geometry);
-      return flower;
+      const center = new THREE.Vector3(flowerRadius * Math.sin(angle), flowerY, flowerRadius * Math.cos(angle));
+      const group = new THREE.Group();
+      group.position.copy(center);
+      let offset = -trioFlowerSize * flowerTrioRatio / 2;
+      flowerSizeVariants.forEach((variant, flowerIndex) => {
+        const size = trioFlowerSize * variant;
+        const arc = size / flowerRadius;
+        const flowerAngle = angle + (offset + size / 2) / flowerRadius;
+        const geometry = new THREE.CylinderGeometry(flowerRadius, flowerRadius, size, 12, 1, true, flowerAngle - arc / 2, arc);
+        geometry.translate(-center.x, 0, -center.z);
+        const flower = new THREE.Mesh(geometry, flowerMaterials[(index + flowerIndex) % flowerMaterials.length]);
+        flower.renderOrder = 2;
+        group.add(flower);
+        geometries.push(geometry);
+        offset += size + trioFlowerSize * flowerGapRatio;
+      });
+      titleCylinder.add(group);
+      return group;
     });
+    const ringFlowers = ringFlowerGroups.flatMap((group) => group.children as THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial>[]);
     materials.push(...flowerMaterials);
     let flowerControls = { scale: 1, speed: 1, opacity: 1 };
 
@@ -873,7 +885,7 @@ export const initCylinderScene = (root: HTMLElement) => {
         speed: THREE.MathUtils.clamp(flowerValue('speed'), 0, 3),
         opacity: THREE.MathUtils.clamp(flowerValue('opacity'), 0, 1),
       };
-      ringFlowers.forEach((flower) => flower.scale.setScalar(flowerControls.scale));
+      ringFlowerGroups.forEach((group) => group.scale.setScalar(flowerControls.scale));
       flowerMaterials.forEach((material) => {
         material.opacity = flowerControls.opacity;
         setBackfaceVisibility(material, controls.title.backfaceVisible);

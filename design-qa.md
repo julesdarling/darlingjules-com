@@ -231,3 +231,14 @@ Result: passed
 - Eight browser captures across the loop contain complete, nonempty whale drawings. Their waterline baseline is identical; body-center variation is at most one screenshot pixel from rasterization. Mobile framing remains 84px wide, and desktop framing remains 100px wide.
 - Verified offscreen pause and a static, script-free fallback at both required viewport sizes. The static image stays visible until the first complete canvas frame has been painted. Animation cleanup removes observers, listeners, the canvas, and queued animation work.
 - The seven required routes remain scrollable without horizontal overflow at 1440 × 1000 and 390 × 844. Screenshots and measurements are under `artifacts/whale-flicker/`. Astro check, build, site verification, and whitespace checks passed; the existing hint and bundle-size advisory remain unchanged.
+
+# Cylinder flower trios and capability icons
+
+Result: passed
+
+- Replaced each single cylinder flower with a centered small–large–small trio. All eight separators remain attached to the rotating title cylinder, retain the boiling frames, and respond to the existing size, speed, opacity, and backface controls. Text sizing is unchanged.
+- Independent geometry checks confirm 24 flowers on the cylinder radius, centered in eight label gaps. Each trio fills about 90% of its available gap, with symmetric spacing and outward-facing surfaces. All new geometries share existing materials and remain tracked for disposal.
+- Added the same three-flower grouping to the static fallback. Script-free desktop and mobile checks show three complete flowers without horizontal overflow; the temporary fixture was removed afterward.
+- The Motion Design butterfly now has gentle 1.8s wing-only flutter. Browser observations show changing wing transforms and an unchanged body transform. Its SVG contains a reduced-motion static state, and the animation stays within the original 32px viewBox.
+- Replaced the AI-Native Design Systems brain with a smiling hand-drawn robot. Both changed SVGs pass XML checks. All nine capability icons load and remain centered against their labels, including wrapped labels, at 1440 × 1000 and 390 × 844.
+- The seven required routes remain scrollable without horizontal overflow at both viewport sizes. Astro check, build (69 pages), site verification (68 routes), whitespace checks, and independent review passed. Screenshots and measurements are under `artifacts/flower-trios/`; the existing hint and bundle-size advisory remain unchanged.

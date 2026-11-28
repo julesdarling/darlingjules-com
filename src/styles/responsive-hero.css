@@ -82,6 +82,23 @@
   height: auto;
 }
 
+.cylinder-home .agency-cylinder-fallback-flowers {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6%;
+  width: clamp(4rem, 9vw, 7rem);
+}
+
+.cylinder-home .agency-cylinder-fallback-flowers img {
+  width: 26%;
+}
+
+.cylinder-home .agency-cylinder-fallback-flowers img:nth-child(2) {
+  width: 36%;
+}
+
 .cylinder-home .agency-cylinder-fallback-title > .headline-visual {
   display: flex;
   flex-wrap: wrap;
