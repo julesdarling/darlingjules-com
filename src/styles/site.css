@@ -156,7 +156,7 @@ main {
 
 a:focus-visible,
 button:focus-visible,
-[tabindex]:focus-visible {
+[tabindex]:not(main):focus-visible {
   outline: 2px solid var(--haggard-ink);
   outline-offset: 4px;
 }
@@ -1060,25 +1060,10 @@ a {
   width: 100%;
 }
 
-.personal-about-meet-hero .meet-pronouns {
-  position: relative;
-  z-index: 2;
-  grid-column: 2;
-  grid-row: 2;
-  align-self: start;
-  justify-self: center;
-  margin: 0;
-  color: var(--haggard-muted);
-  font-size: clamp(0.7rem, 0.85vw, 0.9rem);
-  font-weight: 400;
-  line-height: 1.4;
-  text-align: center;
-}
-
 .personal-about-meet-hero .portrait-bio {
   display: grid;
   grid-column: 1 / -1;
-  grid-row: 3;
+  grid-row: 2;
   justify-self: center;
   gap: 1.1rem;
   width: min(100%, 46rem);
@@ -4433,6 +4418,10 @@ body.writingbody .postcontent > .posttext:first-child > h1 {
 
 .cylinder-home .agency-pattern-marquee-group img[src*="liveramp"] {
   transform: scaleX(1.1745);
+}
+
+.cylinder-home .agency-pattern-marquee-group img[src*="ibm"] {
+  transform: scaleY(1.125);
 }
 
 .agency-pattern-marquee-group img[src*="google"] {

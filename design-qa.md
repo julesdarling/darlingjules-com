@@ -251,3 +251,30 @@ Result: passed
 - Existing text sizes, flower sizes, boiling frames, control behavior, and cylinder rotation are preserved. Each group remains fixed to the curved surface. Independent review confirmed the UV direction, four texture repeats, and wraparound math.
 - Paused browser screenshots verified both phrase orders near the front of the cylinder. Measured visible gaps are 30px/33px and 32px/34px; small remaining differences reflect perspective, rasterization, and the hand-drawn outline. Test changes to rotation and speed were restored through the controls.
 - Desktop 1440 × 1000 and mobile 390 × 844 checks show no horizontal overflow. All seven required routes remain scrollable. Astro check, build, site verification, whitespace checks, and independent review passed; existing advisories remain unchanged. Proof and screenshots are under `artifacts/flower-centering/`.
+
+# Logo, portrait, whale, and detail fixes
+
+Result: passed
+
+## IBM and portrait
+
+- Increased only IBM's cylinder texture height from 96px to 108px, a 12.5% stretch, with its width and center unchanged. The static logo fallback uses the matching scaleY(1.125).
+- Removed the she/her caption and its unused styles. Moved the portrait biography to grid row 2 so the removed caption leaves no empty row. Both biography paragraphs remain intact on desktop and mobile.
+- Both contact actions now read “Say Hey”, with their existing mail links and glitter behavior preserved.
+
+## Whale accents
+
+- Removed all 27 detached heart and ray components from the 12 affected poses. The original source PNG is unchanged. Body-only crops and eight safe source-space cutouts across six poses preserve every whale outline and facial pixel at the antialias-aware RGB<224 threshold.
+- Cutouts clear at original source resolution before final resampling, preventing accent halos. All 32 frames retain their registered centers and waterline, and the front canvas still swaps complete buffered frames atomically.
+- Ten browser captures include all six masked poses and other affected poses. Independent source-pixel checks show zero remaining accent pixels, zero lost whale/face pixels, and zero foreign pixels. The updated lifecycle harness passed loading, playback, pause/resume, reduced motion, resizing, and cleanup checks.
+
+## Stray section lines
+
+- Reproduced the full-width black line by activating Skip to content, which focused main. A generic tabindex focus-visible rule was overriding the existing main outline suppression and drawing a 2px perimeter around all page content.
+- Excluded main from that generic focus selector. Repeating the exact keyboard sequence now leaves main focused with outline-style:none. Actual links retain a visible 2px keyboard focus outline.
+- The seven required routes passed the keyboard-focus check at 1440 × 1000 and 390 × 844, with no page-wide outlines or horizontal overflow; all remain scrollable.
+
+## Sharp fish icon
+
+- Replaced the fish icon's CSS scale(1.25) with native 35px SVG sizing. Negative margins preserve its existing 28px layout slot and visual alignment. Browser checks confirm a 35 × 35px image with no transform or filter on desktop and mobile; the original vector artwork is unchanged.
+- Astro check, build (69 pages), site verification (68 routes), whitespace checks, and independent reviews passed. Existing advisories remain unchanged. Screenshots and proof are under `artifacts/ibm-portrait-whale/`.

@@ -1,4 +1,4 @@
-import { WHALE_CELL_SIZE, WHALE_FRAMES } from '../data/writingWhaleFrames';
+import { WHALE_ACCENT_CUTOUTS, WHALE_CELL_SIZE, WHALE_FRAMES } from '../data/writingWhaleFrames';
 
 const FRAME_DURATION = 140;
 
@@ -66,14 +66,27 @@ const animateWhale = (whale: HTMLElement, motion: MediaQueryList) => {
 
     const scale = width / WHALE_CELL_SIZE;
     const prepared: HTMLCanvasElement[] = [];
-    for (const [sx, sy, sw, sh, dx, dy] of WHALE_FRAMES) {
+    for (const [index, [sx, sy, sw, sh, dx, dy]] of WHALE_FRAMES.entries()) {
       const frame = document.createElement('canvas');
       frame.width = width;
       frame.height = height;
       const frameContext = frame.getContext('2d');
       if (!frameContext) return;
       frameContext.imageSmoothingQuality = 'high';
-      frameContext.drawImage(sheet, sx, sy, sw, sh, dx * scale, dy * scale, sw * scale, sh * scale);
+      const cutouts = WHALE_ACCENT_CUTOUTS[index];
+      if (cutouts?.length) {
+        // Remove accents at source resolution so downsampling cannot leave halos.
+        const sourceFrame = document.createElement('canvas');
+        sourceFrame.width = sw;
+        sourceFrame.height = sh;
+        const sourceContext = sourceFrame.getContext('2d');
+        if (!sourceContext) return;
+        sourceContext.drawImage(sheet, sx, sy, sw, sh, 0, 0, sw, sh);
+        for (const [x, y, w, h] of cutouts) sourceContext.clearRect(x - sx, y - sy, w, h);
+        frameContext.drawImage(sourceFrame, dx * scale, dy * scale, sw * scale, sh * scale);
+      } else {
+        frameContext.drawImage(sheet, sx, sy, sw, sh, dx * scale, dy * scale, sw * scale, sh * scale);
+      }
       prepared.push(frame);
     }
 

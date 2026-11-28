@@ -32,7 +32,11 @@
 }
 
 .personal-how-work-list > p > .about-work-icon[src*="cute-facing-fish"] {
-  transform: scale(1.25);
+  /* Render the SVG at its final size while retaining the shared icon slot. */
+  width: 2.1875rem;
+  height: 2.1875rem;
+  flex-basis: 2.1875rem;
+  margin: calc(-0.21875rem - 0.05em) -0.21875rem -0.21875rem;
 }
 
 @media (max-width: 639px) {
